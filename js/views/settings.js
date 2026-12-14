@@ -36,6 +36,16 @@ export async function settingsView() {
   }
   paintTheme(prefs.theme);
 
+  // ---------- Style ----------
+  const skinGroup = h('div.segmented', { role: 'radiogroup', 'aria-label': 'Style' });
+  const paintSkin = (current) => {
+    for (const btn of skinGroup.children) btn.setAttribute('aria-checked', String(btn.dataset.id === current));
+  };
+  for (const [id, label] of [['grimoire', 'Grimoire (fantasy)'], ['bristol', 'Bristol (sobre)']]) {
+    skinGroup.append(h('button', { type: 'button', role: 'radio', dataset: { id }, onclick: async () => { paintSkin(id); await savePrefs({ skin: id }); } }, label));
+  }
+  paintSkin(prefs.skin === 'bristol' ? 'bristol' : 'grimoire');
+
   // ---------- Algorithme ----------
   const stepsInput = (id, value) => h('input.input', { id, type: 'text', inputmode: 'numeric', value: value.join(' '), autocomplete: 'off' });
   const numInput = (id, value, min, max, step = 1) => h('input.input', { id, type: 'number', min, max, step, inputmode: 'decimal', value: String(value) });
@@ -179,7 +189,13 @@ export async function settingsView() {
     h(
       'section.panel',
       h('h2', 'Affichage et saisie'),
-      h('div.field', h('span.label', 'Thème'), themeGroup),
+      h('div.field', h('span.label', 'Style'), skinGroup),
+      h('div.field', h('span.label', 'Clair ou sombre'), themeGroup),
+      h(
+        'label.check',
+        h('input', { id: 'pref-game', type: 'checkbox', checked: prefs.game !== false, onchange: (e) => savePrefs({ game: e.target.checked }) }),
+        h('span', 'Afficher la progression du héros (niveaux, succès, boss)'),
+      ),
       h(
         'label.check',
         h('input', { id: 'pref-math-shortcuts', type: 'checkbox', checked: prefs.mathShortcuts, onchange: (e) => savePrefs({ mathShortcuts: e.target.checked }) }),

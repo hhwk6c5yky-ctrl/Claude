@@ -6,6 +6,7 @@ import { screen } from './common.js';
 import { forgetImage, imageUrl, prepareImage, recordUrl } from '../images.js';
 import { hasMath, renderRich } from '../math.js';
 import { symbolPicker } from '../symbols.js';
+import { checkAchievements } from '../game-store.js';
 
 /**
  * Création (cardId = "new") ou modification d'une carte.
@@ -41,6 +42,7 @@ export async function editorView({ deckId, cardId }) {
       if (isNew) {
         await db.putCard(makeCard(deckId, frontSide, backSide));
         addedCount += 1;
+        checkAchievements().catch(() => {});
         front.reset();
         back.reset();
         counter.textContent = `${addedCount} carte${addedCount > 1 ? 's' : ''} ajoutée${addedCount > 1 ? 's' : ''}`;
@@ -58,6 +60,7 @@ export async function editorView({ deckId, cardId }) {
           }
         }
         toast('Carte enregistrée.');
+        checkAchievements().catch(() => {});
         goBack(`deck/${deckId}`);
       }
       db.putDeck(deck);

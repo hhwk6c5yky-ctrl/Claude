@@ -7,6 +7,8 @@ import { h, icon, plural, toast } from '../ui.js';
 import { goBack, navigate } from '../router.js';
 import { cardFace, screen } from './common.js';
 import { symbolPicker } from '../symbols.js';
+import { gameEnabled, onReview, onSessionEnd, onUndo } from '../game-store.js';
+import { deferCelebrations } from './game-ui.js';
 
 const RATINGS = [
   { value: Rating.Again, label: 'À revoir', key: '1', cls: 'again' },
@@ -21,6 +23,11 @@ export async function studyView({ deckId, folderId }) {
   const [settings, prefs] = await Promise.all([getSettings(), getPrefs()]);
   const activity = await todayActivity(settings);
   const deckNames = new Map(scope.decks.map((d) => [d.id, d.name]));
+  // Jeu : XP et dégâts au boss gagnés pendant cette séance.
+  const gameOn = await gameEnabled();
+  deferCelebrations(true); // pas d'interruption pendant la séance
+  const loot = { xp: 0, damage: 0 };
+  let endedAt = 0;
 
   let typeAnswer = prefs.typeAnswer;
   const startedAt = Date.now();
@@ -168,7 +175,20 @@ export async function studyView({ deckId, folderId }) {
       const before = current.card;
       const after = session.answer(before, rating, Date.now());
       const logId = await recordAnswer(before, after, rating);
-      undoStack.push({ before, logId });
+      // Le jeu se met à jour en arrière-plan : la carte suivante s'affiche sans attendre.
+      const deltaP = gameOn
+        ? onReview(before, rating)
+            .then((delta) => {
+              if (delta) {
+                loot.xp += delta.xp;
+                loot.damage += delta.damage;
+                floatGain(delta);
+              }
+              return delta;
+            })
+            .catch(() => null)
+        : Promise.resolve(null);
+      undoStack.push({ before, logId, deltaP });
       if (undoStack.length > 20) undoStack.shift();
       tally.total += 1;
       if (rating === Rating.Again) tally.again += 1;
@@ -188,6 +208,12 @@ export async function studyView({ deckId, folderId }) {
     try {
       session.undo();
       await undoAnswer(last.before, last.logId);
+      const delta = await last.deltaP;
+      if (delta) {
+        await onUndo(delta).catch(() => {});
+        loot.xp -= delta.xp;
+        loot.damage -= delta.damage;
+      }
       tally.total = Math.max(0, tally.total - 1);
       current = { card: last.before, queue: queueOf(last.before) };
       revealed = false;
@@ -227,9 +253,22 @@ export async function studyView({ deckId, folderId }) {
     waitTimer = setInterval(tick, 1000);
   };
 
+  // « +10 XP » qui monte au-dessus des compteurs.
+  const floatGain = (delta) => {
+    if (!delta.xp && !delta.damage) return;
+    const el = h('span.xp-float', `+${delta.xp} XP`, delta.damage ? h('span.dmg', `−${delta.damage} PV au boss`) : null);
+    counts.append(el);
+    setTimeout(() => el.remove(), 1200);
+  };
+
   const renderDone = async () => {
     current = null;
     updateCounts();
+    if (gameOn && tally.total > endedAt) {
+      endedAt = tally.total;
+      await Promise.all(undoStack.map((e) => e.deltaP)); // toutes les réponses comptées
+      await onSessionEnd({ total: tally.total, again: tally.again }).catch(() => {});
+    }
     const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
     scope = await loadScope({ deckId, folderId });
     const fresh = scope.cards;
@@ -242,6 +281,9 @@ export async function studyView({ deckId, folderId }) {
         tally.total
           ? h('dl.done-stats', h('div', h('dt', 'Cartes'), h('dd', String(tally.total))), h('div', h('dt', 'Réussite'), h('dd', `${success} %`)), h('div', h('dt', 'Durée'), h('dd', `${minutes} min`)))
           : h('p', 'Reviens plus tard, ou entraîne-toi librement sur tout le paquet.'),
+        gameOn && tally.total
+          ? h('p.session-loot', h('span', h('strong', `+${loot.xp} XP`), ' pour ton héros'), loot.damage ? h('span', h('strong', `${loot.damage}`), ' dégâts infligés au boss') : null)
+          : null,
         leftNew ? h('p.muted.small', `${plural(leftNew, 'nouvelle carte')} pas encore vue${leftNew > 1 ? 's' : ''} dans ce paquet.`) : null,
       ),
     );
@@ -261,6 +303,7 @@ export async function studyView({ deckId, folderId }) {
       buttons.push(h('button.btn.primary', { type: 'button', onclick: () => navigate(scope.practice, { replace: true }) }, 'Entraînement libre'));
     }
     controls.replaceChildren(h('div.button-row', buttons));
+    deferCelebrations(false); // le bilan est affiché : place aux célébrations
   };
 
   const onKey = (e) => {
@@ -296,6 +339,7 @@ export async function studyView({ deckId, folderId }) {
   return {
     el,
     destroy: () => {
+      deferCelebrations(false);
       clearInterval(waitTimer);
       document.removeEventListener('keydown', onKey);
     },

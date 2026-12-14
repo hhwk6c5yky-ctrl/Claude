@@ -11,6 +11,7 @@
 // propagées grâce à des « pierres tombales » (deleted: true).
 import * as db from './db.js';
 import { planSync } from './sync-plan.js';
+import { syncProfile } from './game-store.js';
 import { checkGithubAccess, parseRepo, startGithubSync } from './sync-github.js';
 import { cleanRepoInput, cleanToken, looksLikeToken, makeConnectLink, parseConnectCode } from './connect-link.js';
 
@@ -201,6 +202,10 @@ async function reconcile() {
   await db.applyRemoteDeletes({ folderIds: plan.deleteFolderIds, deckIds: plan.deleteDeckIds, cardIds: plan.deleteCardIds });
   if (plan.clearTombstones.length) await db.clearTombstones(plan.clearTombstones);
 
+  // Progression du héros : fusion sans perte entre appareils.
+  const game = await syncProfile(remote.get('p_main')?.data || null);
+  if (game.push) plan.push.push(['p_main', game.push]);
+
   // 2. Envoyer les changements locaux.
   const total = plan.push.length;
   for (let i = 0; i < total; i++) {
@@ -259,7 +264,7 @@ async function reconcile() {
     }
   }
 
-  if (changedLocally || imagesChanged) window.dispatchEvent(new CustomEvent('mnemo:remote-change'));
+  if (changedLocally || imagesChanged || game.changedLocal) window.dispatchEvent(new CustomEvent('mnemo:remote-change'));
 }
 
 async function write(docId, body, attempt = 0) {

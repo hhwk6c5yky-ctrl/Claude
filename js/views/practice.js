@@ -9,6 +9,7 @@ import { goBack } from '../router.js';
 import { cardFace, screen } from './common.js';
 import { symbolPicker } from '../symbols.js';
 import { mathToPlain } from '../math.js';
+import { gameEnabled, onPractice } from '../game-store.js';
 
 const MODES = [
   { id: 'flip', label: 'Retourner la carte', help: 'Tu réfléchis, tu retournes, tu dis si tu savais.' },
@@ -23,6 +24,7 @@ const DIRECTIONS = [
 
 export async function practiceView({ deckId, folderId }) {
   const scope = await loadScope({ deckId, folderId });
+  const gameOn = await gameEnabled();
   const deckRank = new Map(scope.decks.map((d, i) => [d.id, i]));
   const allCards = [...scope.cards].sort(byPosition(deckRank)); // ordre trié : paquet par paquet
   const isFolder = scope.kind === 'folder';
@@ -203,6 +205,7 @@ export async function practiceView({ deckId, folderId }) {
     const grade = (ok) => {
       if (state !== 'answer') return;
       state = 'graded';
+      if (gameOn) onPractice(ok).catch(() => {}); // un peu d'XP, plafonnée par jour
       if (ok) known += 1;
       else {
         current.misses += 1;
