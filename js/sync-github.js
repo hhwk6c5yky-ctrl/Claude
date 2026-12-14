@@ -10,6 +10,7 @@
 // une écriture si le fichier a changé entre-temps : on relit et on recommence.
 import * as db from './db.js';
 import { planSync } from './sync-plan.js';
+import { syncProfile } from './game-store.js';
 import { base64ToBuffer, bufferToBase64 } from './images.js';
 
 const API = 'https://api.github.com';
@@ -219,12 +220,15 @@ export function startGithubSync({ repo, token, setStatus }) {
     }
     await db.applyRemoteDeletes({ folderIds: plan.deleteFolderIds, deckIds: plan.deleteDeckIds, cardIds: plan.deleteCardIds });
     if (plan.clearTombstones.length) await db.clearTombstones(plan.clearTombstones);
+    const game = await syncProfile(remote.get('p_main')?.data || null);
+    if (game.push) plan.push.push(['p_main', game.push]);
 
     // 3. Réécrire les fichiers de paquets qui ont des changements locaux.
     const byFile = new Map();
     for (const [docId, body] of plan.push) {
       let name;
       if (body.kind === 'folder') name = '_dossiers.json'; // tous les dossiers dans un seul fichier
+      else if (body.kind === 'profile') name = '_profil.json'; // progression du héros
       else if (body.kind === 'deck') name = `${docId.slice(2)}.json`;
       else if (body.data?.deckId) name = `${body.data.deckId}.json`;
       else name = owner.get(docId);
@@ -316,7 +320,7 @@ export function startGithubSync({ repo, token, setStatus }) {
       }
     }
 
-    if (changedLocally || imagesChanged) window.dispatchEvent(new CustomEvent('mnemo:remote-change'));
+    if (changedLocally || imagesChanged || game.changedLocal) window.dispatchEvent(new CustomEvent('mnemo:remote-change'));
   }
 
   const unsubscribe = db.onLocalChange(() => {

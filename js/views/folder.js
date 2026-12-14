@@ -5,6 +5,9 @@ import { confirmDialog, h, icon, modal, plural, toast } from '../ui.js';
 import { navigate } from '../router.js';
 import { countLabel, dueChips, emptyState, screen } from './common.js';
 import { deckItem, folderSummary, nameDialog, newDeckDialog } from './home.js';
+import { SUBJECTS, subjectById } from '../game.js';
+import { checkAchievements } from '../game-store.js';
+import { subjectSVG, svgEl } from '../art.js';
 
 export async function folderView({ folderId }) {
   const folder = await db.getFolder(folderId);
@@ -65,7 +68,29 @@ export async function folderView({ folderId }) {
         ],
       });
 
-  return { el: screen({ title: folder.name, subtitle: 'Dossier', back: '', actions: [menuBtn], body: [decks.length ? hero : null, decksSection], className: 'folder' }) };
+  // Matière du dossier : ses révisions font progresser la spécialisation correspondante.
+  const subjectSelect = h(
+    'select.input',
+    { id: 'folder-subject' },
+    h('option', { value: '' }, 'Aucune matière'),
+    SUBJECTS.map((sub) => h('option', { value: sub.id, selected: folder.subject === sub.id }, sub.label)),
+  );
+  subjectSelect.addEventListener('change', async () => {
+    const subject = subjectSelect.value || null;
+    await db.putFolder({ ...folder, subject });
+    folder.subject = subject;
+    toast(subject ? `Les révisions de ce dossier font progresser ta spécialisation « ${subjectById(subject).label} ».` : 'Ce dossier n’a plus de matière.');
+    checkAchievements().catch(() => {});
+    navigate(`folder/${folderId}`, { replace: true });
+  });
+  const subjectField = h(
+    'section.field',
+    h('span.label', 'Matière (spécialisation du héros)'),
+    h('div.subject-field', folder.subject ? svgEl(subjectSVG(folder.subject, { size: 30 })) : null, subjectSelect),
+  );
+
+  const subtitle = folder.subject ? `Dossier · ${subjectById(folder.subject).label}` : 'Dossier';
+  return { el: screen({ title: folder.name, subtitle, back: '', actions: [menuBtn], body: [subjectField, decks.length ? hero : null, decksSection], className: 'folder' }) };
 }
 
 /** Bascule « Trié / Mélangé ». */

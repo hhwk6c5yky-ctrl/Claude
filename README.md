@@ -16,6 +16,20 @@ Mnémo est une appli de flashcards qui fonctionne dans le navigateur, sur télé
 
 Tes données restent sur ton appareil (stockage du navigateur). Il n'y a ni compte ni serveur.
 
+## Le héros : niveaux, succès, spécialisations, boss
+
+Mnémo a un habillage de grimoire médiéval (pierre, bois, parchemin ; le violet est réservé à la magie) et un héros à faire progresser. Le but reste d'**apprendre vite et durablement**, pas de passer des heures sur l'appli :
+
+- **XP** : 10 par carte à revoir bien répondue (3 si tu te trompes), 1 seulement si tu revois la même carte le même jour, +50 le jour où tu es à jour. L'entraînement libre rapporte 1 XP par carte, 40 au plus par jour.
+- **Niveaux et titres** (Apprenti, Novice, Initié… Sage légendaire), qui débloquent des objets.
+- **38 succès** en 7 catégories (régularité, savoir, maîtrise, création, spécialisation, combat, niveaux), de bronze à légendaire. Certains donnent des objets.
+- **Héros personnalisable** : teint, cheveux, coiffe, tenue, cape, objet en main, familier, aura (49 objets dessinés).
+- **Spécialisations** : chaque dossier peut avoir une matière (maths, physique-chimie, SI, français, anglais, informatique). Ses révisions font monter le rang dans cette matière (Adepte, Expert, Maître), avec une tenue, un objet et une coiffe propres à chaque matière.
+- **Boss** : un à la fois, au hasard après une séance (au plus un par jour), selon ton niveau. Ils ne prennent des dégâts que via les cartes à revoir et s'enfuient au bout de 4 jours. Chacun laisse deux objets (1re et 2e victoire).
+- Les célébrations attendent la fin de la séance pour ne pas couper la concentration. Tout se désactive dans **Réglages**, ainsi que le style (Grimoire ou Bristol sobre).
+
+La progression se synchronise entre appareils avec le reste (claude.ai ou dépôt GitHub) : chaque appareil a ses propres compteurs, la fusion ne perd rien.
+
 ## Importer un set Quizlet
 
 1. Ouvre **quizlet.com** dans un navigateur. L'export n'existe pas dans l'appli mobile Quizlet ; sur téléphone, demande la « version pour ordinateur » du site.
@@ -100,6 +114,9 @@ npm test
 | --- | --- |
 | `js/srs.js` | Planification des cartes (étapes, FSRS ou SM-2) |
 | `js/fsrs.js` | Modèle de mémoire FSRS-6 (fonctions pures) |
+| `js/game.js` | Règles du jeu : XP, niveaux, succès, objets, boss, fusion entre appareils (fonctions pures) |
+| `js/game-store.js` | Progression du héros sur l'appareil et lien avec les révisions |
+| `js/art.js` | Illustrations SVG : héros, objets, boss, emblèmes |
 | `js/session.js` | File d'attente d'une séance : nouvelles cartes, apprentissage, révisions, annulation |
 | `js/importer.js` | Lecture du texte Quizlet / Anki / CSV |
 | `js/answer.js` | Vérification des réponses écrites |

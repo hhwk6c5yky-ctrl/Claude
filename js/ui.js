@@ -57,6 +57,11 @@ const ICONS = {
   keyboard: 'M3 6h18a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V7a1 1 0 011-1zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',
 };
 
+/** Style : « grimoire » (médiéval fantastique) ou « bristol » (classique). */
+export function applySkin(skin) {
+  document.documentElement.dataset.skin = skin === 'bristol' ? 'bristol' : 'grimoire';
+}
+
 /** Thème : « auto » suit le réglage du système. */
 export function applyTheme(theme) {
   const root = document.documentElement;

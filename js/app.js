@@ -1,6 +1,9 @@
 // Point d'entrée : routes, thème, service worker.
 import { currentPath, isEmbedded, matchRoute, navigate, onRouteChange } from './router.js';
-import { applyTheme, h, toast } from './ui.js';
+import { applySkin, applyTheme, h, toast } from './ui.js';
+import { heroView } from './views/hero.js';
+import { celebrate } from './views/game-ui.js';
+import { onAppOpen } from './game-store.js';
 import { installGreekShortcut, installMathEditing } from './symbols.js';
 import { trimImageCache } from './images.js';
 import { getPrefs } from './store.js';
@@ -28,6 +31,8 @@ const routes = [
   ['import', importView],
   ['import/:deckId', importView],
   ['settings', settingsView],
+  ['hero', heroView],
+  ['hero/:tab', heroView],
   ['connect/:payload', connectView],
 ];
 
@@ -84,6 +89,7 @@ async function start() {
   try {
     const prefs = await getPrefs();
     applyTheme(prefs.theme);
+    applySkin(prefs.skin);
     mathShortcuts = prefs.mathShortcuts;
   } catch (err) {
     root.replaceChildren(
@@ -96,13 +102,21 @@ async function start() {
   installMathEditing({ enabled: () => mathShortcuts });
   window.addEventListener('mnemo:prefs', (e) => {
     if ('mathShortcuts' in e.detail) mathShortcuts = e.detail.mathShortcuts;
+    if ('skin' in e.detail) applySkin(e.detail.skin);
+  });
+  // Jeu : succès, niveau, boss → petite célébration, puis l'écran se met à jour.
+  window.addEventListener('mnemo:game', (e) => {
+    celebrate(e.detail.events);
+    const path = currentPath();
+    if (path === '' || path.startsWith('hero')) render(path);
   });
   render(currentPath());
+  onAppOpen().catch(() => {});
   initSync().catch(() => {});
   // Données reçues d'un autre appareil : rafraîchit les écrans de consultation (jamais une révision en cours).
   window.addEventListener('mnemo:remote-change', () => {
     const path = currentPath();
-    if (path === '' || /^(deck|folder)\/[^/]+$/.test(path) || path === 'settings') render(path);
+    if (path === '' || /^(deck|folder)\/[^/]+$/.test(path) || path === 'settings' || path.startsWith('hero')) render(path);
   });
   requestPersistence();
   if (!isEmbedded && 'serviceWorker' in navigator && location.protocol === 'https:') {

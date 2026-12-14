@@ -4,6 +4,9 @@ import { h, icon, modal, plural, toast } from '../ui.js';
 import { navigate } from '../router.js';
 import { countLabel, dueChips, emptyState, screen, syncBadge } from './common.js';
 import { formatDuration } from '../srs.js';
+import { subjectSVG, svgEl } from '../art.js';
+import { gameEnabled, heroState } from '../game-store.js';
+import { bossCard, heroBanner } from './game-ui.js';
 
 export async function homeView() {
   const [folders, decks, cards, settings] = await Promise.all([db.getFolders(), db.getDecks(), db.getAllCards(), getSettings()]);
@@ -24,6 +27,8 @@ export async function homeView() {
   });
 
   const totalDue = [...sums.values()].reduce((n, s) => n + s.dueTotal, 0);
+  const hero = (await gameEnabled()) ? await heroState(now) : null;
+  const gameStrip = hero ? h('section.game-strip', heroBanner(hero), bossCard(hero, now)) : null;
 
   const actions = [
     syncBadge(),
@@ -33,7 +38,7 @@ export async function homeView() {
 
   let body;
   if (!decks.length && !folders.length) {
-    body = emptyState({
+    body = [gameStrip, emptyState({
       title: 'Aucun paquet pour l’instant',
       text: 'Crée un paquet de cartes, ou récupère tes sets Quizlet en quelques secondes.',
       actions: [
@@ -47,13 +52,15 @@ export async function homeView() {
           },
         }, 'Essayer avec un paquet d’exemple'),
       ],
-    });
+    })];
   } else {
     body = [
+      gameStrip,
       h(
         'section.today',
         h('p.today-label', 'Aujourd’hui'),
         h('p.today-figure', totalDue ? plural(totalDue, 'carte') + ' à étudier' : 'Tout est à jour'),
+        !totalDue && activity.total ? h('p.today-sub', 'Bravo, c’est tout pour aujourd’hui. Reviens demain : c’est l’espacement qui fixe les souvenirs.') : null,
         h('p.today-sub', activity.total ? `${plural(activity.total, 'réponse')} donnée${activity.total > 1 ? 's' : ''} depuis ce matin` : 'Pas encore de révision aujourd’hui'),
       ),
       folderItems.length
@@ -124,7 +131,7 @@ function folderItem(folder, deckCount, sum) {
     h(
       'button.deck-open',
       { type: 'button', onclick: () => navigate(`folder/${folder.id}`) },
-      h('span.deck-name', h('span.folder-icon', icon('folder')), folder.name),
+      h('span.deck-name', h('span.folder-icon', folder.subject ? svgEl(subjectSVG(folder.subject, { size: 20 })) : icon('folder')), folder.name),
       h('span.deck-meta', `${plural(deckCount, 'paquet')} · ${countLabel(sum.total)}`),
       dueChips(sum.due, { compact: true }),
     ),

@@ -22,6 +22,11 @@ export function onLocalChange(fn) {
   return () => changeListeners.delete(fn);
 }
 
+/** Signale un changement local fait hors des fonctions ci-dessous (progression du héros…). */
+export function notifyLocalChange() {
+  notify();
+}
+
 function notify() {
   for (const fn of changeListeners) {
     try {

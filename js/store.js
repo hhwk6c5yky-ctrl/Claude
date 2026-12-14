@@ -17,7 +17,7 @@ export async function saveSettings(patch) {
 }
 
 export async function getPrefs() {
-  return { typeAnswer: false, theme: 'auto', mathShortcuts: true, ...(await db.getMeta('prefs', {})) };
+  return { typeAnswer: false, theme: 'auto', mathShortcuts: true, skin: 'grimoire', game: true, ...(await db.getMeta('prefs', {})) };
 }
 
 export async function savePrefs(patch) {

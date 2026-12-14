@@ -4,6 +4,7 @@ import { detectSeparators, parseCards, unescapeSeparator } from '../importer.js'
 import { h, pickFile, plural, toast } from '../ui.js';
 import { navigate } from '../router.js';
 import { screen } from './common.js';
+import { onImport } from '../game-store.js';
 
 const TERM_CHOICES = [
   { id: 'tab', label: 'Tabulation', value: '\t' },
@@ -165,6 +166,7 @@ export async function importView({ deckId } = {}) {
     importBtn.disabled = true;
     try {
       await addTextCards(deck.id, parsed.cards);
+      onImport().catch(() => {});
       await db.putDeck(deck);
       toast(`${plural(parsed.cards.length, 'carte')} importée${parsed.cards.length > 1 ? 's' : ''} dans « ${deck.name} ».`);
       navigate(`deck/${deck.id}`, { replace: true });
