@@ -2528,7 +2528,7 @@ textarea.input {
   font-size: 1.15rem;
 }
 
-.hero-name span {
+.hero-name span:not(.level-badge) {
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -3133,4 +3133,67 @@ textarea.input {
   padding: 6px 8px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
+}
+
+/* Navigateurs sans color-mix (ex. Chrome 109 sous Windows 7/8) : sinon ces couleurs deviennent transparentes. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .topbar {
+    background: var(--bg);
+    border-bottom-color: var(--line);
+  }
+  .btn.primary:hover:not(:disabled) {
+    background: var(--accent);
+  }
+  .dot.young {
+    background: var(--good-soft);
+  }
+  .dot.new {
+    background: var(--accent-soft);
+  }
+  .side-text,
+  .math-preview {
+    background: var(--surface);
+  }
+  :root[data-skin='grimoire'] .topbar-sub {
+    color: var(--wood-ink);
+    opacity: 0.75;
+  }
+  :root[data-skin='grimoire'] .btn {
+    box-shadow: 0 2px 0 var(--line);
+  }
+  :root[data-skin='grimoire'] .btn.primary,
+  :root[data-skin='grimoire'] .btn.primary:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 2px 0 var(--wood-dark), 0 0 16px -4px var(--magic-glow);
+  }
+  :root[data-skin='grimoire'] .deck-item,
+  :root[data-skin='grimoire'] .panel,
+  :root[data-skin='grimoire'] .card-list,
+  :root[data-skin='grimoire'] .guide,
+  :root[data-skin='grimoire'] .modal,
+  :root[data-skin='grimoire'] .hero-banner {
+    border: 2px solid var(--wood);
+    box-shadow: var(--shadow);
+  }
+  :root[data-skin='grimoire'] .folder-item {
+    background: var(--surface-2);
+    box-shadow: 3px -3px 0 -1px var(--surface-2), 3px -3px 0 0 var(--line), var(--shadow);
+  }
+  :root[data-skin='grimoire'] .bristol {
+    box-shadow: 0 0 0 1px var(--line), var(--shadow);
+  }
+  .level-badge,
+  .xp-fill {
+    background: var(--accent);
+  }
+  .boss-card {
+    box-shadow: 0 0 0 2px var(--again), var(--shadow);
+  }
+  .hero-portrait::after {
+    background: radial-gradient(ellipse, rgb(0 0 0 / 0.2), transparent 70%);
+  }
+  .celebrate-box {
+    background: var(--surface);
+  }
 }
