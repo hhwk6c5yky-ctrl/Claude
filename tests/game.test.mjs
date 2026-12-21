@@ -67,16 +67,16 @@ test('série de jours', () => {
 
 test('boss : apparition, dégâts seulement sur les révisions prévues, victoire', () => {
   let p = G.emptyProfile();
-  p = G.maybeSpawnBoss(p, T0, 1, 5, () => 0);
-  assert.equal(p.boss, null, 'pas de boss avant 10 révisions');
   p = G.maybeSpawnBoss(p, T0, 1, 20, () => 0);
+  assert.equal(p.boss, null, 'pas de boss avant 30 révisions');
+  p = G.maybeSpawnBoss(p, T0, 1, 30, () => 0);
   assert.equal(p.boss.id, 'gobelin');
-  assert.equal(p.boss.maxHp, 150 + 15);
-  const again = G.maybeSpawnBoss(p, T0 + 3600e3, 1, 20, () => 0);
+  assert.equal(p.boss.maxHp, 300 + 20);
+  const again = G.maybeSpawnBoss(p, T0 + 3600e3, 1, 30, () => 0);
   assert.equal(again.boss.spawnedAt, p.boss.spawnedAt, 'un seul boss à la fois');
   ({ profile: p } = G.applyReview(p, 'tel', T0, { rating: 3, repeat: true }));
   assert.equal(G.bossDamage(p.boss), 0, 'répétition du jour : pas de dégâts');
-  for (let i = 0; i < 17; i++) ({ profile: p } = G.applyReview(p, 'tel', T0 + i, { rating: 3 }));
+  for (let i = 0; i < 32; i++) ({ profile: p } = G.applyReview(p, 'tel', T0 + i, { rating: 3 }));
   assert.equal(p.boss.outcome, 'defeated');
   const s = G.stats(p, T0);
   assert.equal(s.wins.gobelin, 1);
@@ -90,8 +90,34 @@ test('boss : il s’enfuit au bout de 4 jours, un nouveau peut venir', () => {
   assert.ok(p.boss);
   p = G.settleBoss(p, T0 + G.BOSS_DURATION + 1);
   assert.equal(p.boss.outcome, 'fled');
-  p = G.maybeSpawnBoss(p, T0 + G.BOSS_DURATION + 2, 30, 50, () => 0.1);
-  assert.ok(!p.boss.endedAt, 'nouveau boss');
+  const t = T0 + G.BOSS_DURATION + 2;
+  assert.ok(G.maybeSpawnBoss(p, t, 30, 50, () => 0).boss.endedAt, 'pas de nouveau boss avant une semaine');
+  assert.ok(G.maybeSpawnBoss(p, T0 + G.BOSS_MIN_GAP, 30, 50, () => 0.5).boss.endedAt, 'une chance sur quatre par jour ensuite');
+  assert.ok(!G.maybeSpawnBoss(p, T0 + G.BOSS_MIN_GAP, 30, 50, () => 0.1).boss.endedAt, 'nouveau boss');
+  assert.ok(!G.maybeSpawnBoss(p, T0 + G.BOSS_MAX_GAP, 30, 50, () => 0.99).boss.endedAt, 'forcément au bout de deux semaines');
+});
+
+test('boss : rare (environ un tous les 10 jours) et même tirage sur tous les appareils', () => {
+  let p = G.emptyProfile();
+  let spawns = 0;
+  // 200 jours, 3 vérifications par jour (ouverture + fins de séance), le boss fuit à chaque fois
+  for (let d = 0; d < 200; d++) {
+    for (const h of [8, 13, 20]) {
+      const now = T0 + d * DAY + h * 3600e3;
+      const q = G.maybeSpawnBoss(G.settleBoss(p, now), now, 30, 100);
+      if (q.lastSpawn !== p.lastSpawn) spawns++;
+      p = q;
+    }
+  }
+  assert.ok(spawns >= 12 && spawns <= 25, `${spawns} boss en 200 jours`);
+});
+
+test('boss : PV calés sur ton rythme habituel', () => {
+  let p = G.emptyProfile();
+  for (let d = 0; d < 7; d++) p.days[G.dayKey(T0 - d * DAY)] = { r: 200, up: 1 };
+  p = G.maybeSpawnBoss(p, T0, 25, 1000, () => 0.99);
+  const b = G.bossById(p.boss.id);
+  assert.equal(p.boss.maxHp, Math.round(b.days * 10 * 200), '200 cartes par jour → plusieurs jours de travail');
 });
 
 test('fusion de deux appareils : rien n’est perdu, et c’est symétrique', () => {

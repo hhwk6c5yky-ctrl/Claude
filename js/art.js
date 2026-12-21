@@ -518,7 +518,7 @@ const BOSS_ART = {
     <circle cx="112" cy="60" r="1.8" fill="${INK}"/><circle cx="128" cy="60" r="1.8" fill="${INK}"/>
     <path d="M136 72 q30 6 44 -6 q-10 14 -2 22 q-18 -4 -40 -8 z" fill="#ffb347" opacity=".9"/><path d="M140 72 q20 4 30 -2 q-6 8 0 12 q-14 -2 -30 -6 z" fill="#ffe08a"/>
     <path d="M60 180 l-14 8 l20 2 M180 180 l14 8 l-20 2" stroke="${INK}" stroke-width="2" fill="#b8262f"/>
-    <text x="120" y="188" font-family="Georgia, serif" font-weight="700" font-size="13" text-anchor="middle" fill="#7a1f24">BAC</text>`,
+    <text x="120" y="188" font-family="Georgia, serif" font-weight="700" font-size="9" text-anchor="middle" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#7a1f24">CONCOURS</text>`,
 };
 
 export function bossSVG(id, { size = 200, label = '' } = {}) {

@@ -200,7 +200,7 @@ export function newFolderDialog() {
     id: 'new-folder-name',
     title: 'Nouveau dossier',
     label: 'Nom du dossier',
-    placeholder: 'Ex. : Bac de maths, Anglais…',
+    placeholder: 'Ex. : Maths – Séries, Physique – Ondes…',
     onSubmit: async (name) => {
       const folder = await createFolder(name);
       navigate(`folder/${folder.id}`);
