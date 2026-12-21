@@ -163,13 +163,14 @@ export const DEFAULT_LOOK = { head: 'capuche', body: 'tunique', hand: 'baton', c
 
 // ---------- Boss ----------
 
+// days : nombre de journées de révisions habituelles qu'il faut pour le vaincre (sur 4 jours)
 export const BOSSES = [
-  { id: 'gobelin', name: 'Grignoteur de Brouillons', kind: 'Gobelin', minLevel: 1, hp: 150, xp: 150, lore: 'Il ronge les notes que tu ne relis jamais.' },
-  { id: 'golem', name: 'Golem de l’Oubli', kind: 'Golem', minLevel: 3, hp: 220, xp: 200, lore: 'Chaque souvenir négligé ajoute une pierre à sa carapace.' },
-  { id: 'spectre', name: 'Spectre de la Procrastination', kind: 'Spectre', minLevel: 6, hp: 280, xp: 260, lore: 'Il murmure « demain » à l’oreille des étudiants.' },
-  { id: 'hydre', name: 'Hydre des Exercices', kind: 'Hydre', minLevel: 10, hp: 360, xp: 330, lore: 'Coupe une tête, deux exercices repoussent.' },
-  { id: 'liche', name: 'Liche de l’Amnésie', kind: 'Liche', minLevel: 15, hp: 450, xp: 420, lore: 'Elle se nourrit de ce que tu oublies.' },
-  { id: 'dragon', name: 'Dragon du Bac', kind: 'Dragon', minLevel: 20, hp: 550, xp: 600, lore: 'Gardien du trésor des examens. Seuls les réguliers le terrassent.' },
+  { id: 'gobelin', name: 'Grignoteur de Brouillons', kind: 'Gobelin', minLevel: 1, hp: 300, xp: 300, days: 1.2, lore: 'Il ronge les notes que tu ne relis jamais.' },
+  { id: 'golem', name: 'Golem de l’Oubli', kind: 'Golem', minLevel: 3, hp: 450, xp: 400, days: 1.5, lore: 'Chaque souvenir négligé ajoute une pierre à sa carapace.' },
+  { id: 'spectre', name: 'Spectre de la Procrastination', kind: 'Spectre', minLevel: 6, hp: 600, xp: 500, days: 1.8, lore: 'Il murmure « demain » à l’oreille des taupins.' },
+  { id: 'hydre', name: 'Hydre des Colles', kind: 'Hydre', minLevel: 10, hp: 800, xp: 650, days: 2.1, lore: 'Coupe une tête, deux colles repoussent.' },
+  { id: 'liche', name: 'Liche de l’Amnésie', kind: 'Liche', minLevel: 15, hp: 1000, xp: 800, days: 2.4, lore: 'Elle se nourrit de ce que tu oublies.' },
+  { id: 'dragon', name: 'Dragon des Concours', kind: 'Dragon', minLevel: 20, hp: 1300, xp: 1200, days: 2.8, lore: 'Gardien des écrits et des oraux. Seuls les réguliers le terrassent.' },
 ];
 export const bossById = (id) => BOSSES.find((b) => b.id === id) || null;
 export const BOSS_DURATION = 4 * 24 * 3600e3; // il s'enfuit au bout de 4 jours
@@ -320,18 +321,45 @@ export function settleBoss(profile, now) {
   return profile;
 }
 
+export const BOSS_MIN_GAP = 7 * 864e5; // au moins une semaine entre deux boss
+export const BOSS_MAX_GAP = 14 * 864e5; // au plus deux semaines
+export const BOSS_DAILY_CHANCE = 0.25;
+
+/** Tirage du jour : le même à chaque vérification et sur chaque appareil (pas de double apparition). */
+function dailyRng(now) {
+  let s = [...dayKey(now)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Révisions moyennes par jour travaillé sur les 14 derniers jours. */
+function dailyReviews(days, now) {
+  const recent = Object.entries(days || {}).filter(([k, d]) => d.r && k > dayKey(now - 14 * 864e5)).map(([, d]) => d.r);
+  return recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
+}
+
+/** PV d'un boss : sa base, ou plus s'il faut ça pour qu'il demande `days` journées de ton rythme habituel. */
+export function bossHp(b, level, days, now) {
+  return Math.max(b.hp + 20 * level, Math.round(b.days * DAMAGE[3] * dailyReviews(days, now)));
+}
+
 /**
- * Fait éventuellement apparaître un boss (un seul à la fois, au plus un par jour).
+ * Fait éventuellement apparaître un boss : un seul à la fois, une semaine au moins entre deux,
+ * puis une chance sur quatre par jour, et forcément au bout de deux semaines.
  * @param {number} level niveau actuel du héros
  */
-export function maybeSpawnBoss(profile, now, level, reviews, rng = Math.random) {
+export function maybeSpawnBoss(profile, now, level, reviews, rng = dailyRng(now)) {
   let p = settleBoss(profile, now);
   if (p.boss && !p.boss.endedAt) return p;
-  if (reviews < 10) return p; // d'abord quelques révisions
+  if (reviews < 30) return p; // d'abord quelques jours de révisions
   const since = now - (p.lastSpawn || 0);
-  if (since < 20 * 3600e3) return p;
-  const guaranteed = !p.lastSpawn || since >= 3 * 864e5;
-  if (!guaranteed && rng() >= 0.5) return p;
+  if (since < BOSS_MIN_GAP) return p;
+  const guaranteed = !p.lastSpawn || since >= BOSS_MAX_GAP;
+  if (!guaranteed && rng() >= BOSS_DAILY_CHANCE) return p;
   const eligible = BOSSES.filter((b) => b.minLevel <= level);
   const wins = defeatCounts(p);
   // Les boss jamais vaincus apparaissent plus souvent, les plus puissants un peu plus aussi.
@@ -346,7 +374,7 @@ export function maybeSpawnBoss(profile, now, level, reviews, rng = Math.random) 
     }
   }
   p = clone(p);
-  p.boss = { id: chosen.id, maxHp: chosen.hp + 15 * level, spawnedAt: now, expiresAt: now + BOSS_DURATION, damage: {} };
+  p.boss = { id: chosen.id, maxHp: bossHp(chosen, level, p.days, now), spawnedAt: now, expiresAt: now + BOSS_DURATION, damage: {} };
   p.lastSpawn = now;
   return p;
 }
@@ -509,7 +537,7 @@ export const ACHIEVEMENTS = [
   // Combat
   ach('boss-1', 'Combat', 'argent', 'Premier triomphe', 'Vaincre un boss.', (s) => s.bossesDefeated, 1),
   ach('boss-5', 'Combat', 'or', 'Chasseur de monstres', 'Vaincre 5 boss.', (s) => s.bossesDefeated, 5),
-  ach('dragon', 'Combat', 'legendaire', 'Tueur de dragon', 'Vaincre le Dragon du Bac.', (s) => s.wins?.dragon || 0, 1),
+  ach('dragon', 'Combat', 'legendaire', 'Tueur de dragon', 'Vaincre le Dragon des Concours.', (s) => s.wins?.dragon || 0, 1),
   ach('bestiaire', 'Combat', 'legendaire', 'Bestiaire complet', 'Vaincre chacun des 6 boss.', (s) => s.distinctBosses, BOSSES.length),
   // Niveaux
   ach('level-10', 'Niveaux', 'argent', 'Initié', 'Atteindre le niveau 10.', (s) => s.level, 10),

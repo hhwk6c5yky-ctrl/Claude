@@ -176,7 +176,7 @@ export async function heroView({ tab = 'apparence' } = {}) {
   const bestiary = () => {
     const current = bossCard(state);
     return [
-      current ? h('div', h('h3.slot-title', 'Boss en cours'), current) : h('p.small.muted', 'Aucun boss en ce moment. Ils apparaissent au hasard après tes séances de révision, au plus un par jour, selon ton niveau.'),
+      current ? h('div', h('h3.slot-title', 'Boss en cours'), current) : h('p.small.muted', 'Aucun boss en ce moment. Un boss est un événement : une semaine au moins entre deux, deux semaines au plus, choisi selon ton niveau.'),
       h('h3.slot-title', 'Bestiaire'),
       h(
         'div.bestiary',
@@ -214,7 +214,7 @@ export async function heroView({ tab = 'apparence' } = {}) {
         h('li', h('strong', 'Même carte revue le même jour : '), `${G.XP.repeat} XP seulement (inutile de tourner en boucle).`),
         h('li', h('strong', 'Être à jour : '), `+${G.XP.upToDate} XP le jour où tu finis toutes tes révisions.`),
         h('li', h('strong', 'Entraînement libre : '), `${G.XP.practice} XP par carte sue, au plus ${G.XP.practiceDailyCap} XP par jour.`),
-        h('li', h('strong', 'Boss : '), 'ils ne prennent des dégâts que via les cartes à revoir. Quelques jours de révisions normales suffisent.'),
+        h('li', h('strong', 'Boss : '), 'un par semaine ou deux, pas plus. Ils ne prennent des dégâts que via les cartes à revoir (pas les erreurs) et leurs PV sont calés sur ton rythme : il faut 1 à 3 jours de révisions complètes, sur les 4 avant leur fuite.'),
         h('li', h('strong', 'Spécialisations : '), 'les révisions d’un dossier avec une matière comptent pour cette matière.'),
       ),
       h('p.small.muted', 'Quand tout est à jour, la meilleure chose à faire est de revenir demain : c’est l’espacement qui fixe les souvenirs.'),

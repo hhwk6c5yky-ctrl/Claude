@@ -25,7 +25,7 @@ Mnémo a un habillage de grimoire médiéval (pierre, bois, parchemin ; le viole
 - **38 succès** en 7 catégories (régularité, savoir, maîtrise, création, spécialisation, combat, niveaux), de bronze à légendaire. Certains donnent des objets.
 - **Héros personnalisable** : teint, cheveux, coiffe, tenue, cape, objet en main, familier, aura (49 objets dessinés).
 - **Spécialisations** : chaque dossier peut avoir une matière (maths, physique-chimie, SI, français, anglais, informatique). Ses révisions font monter le rang dans cette matière (Adepte, Expert, Maître), avec une tenue, un objet et une coiffe propres à chaque matière.
-- **Boss** : un à la fois, au hasard après une séance (au plus un par jour), selon ton niveau. Ils ne prennent des dégâts que via les cartes à revoir et s'enfuient au bout de 4 jours. Chacun laisse deux objets (1re et 2e victoire).
+- **Boss** : un événement rare, une semaine au moins entre deux (une chance sur quatre par jour ensuite, forcément au bout de deux semaines), choisi selon ton niveau. Ils ne prennent des dégâts que via les cartes à revoir, leurs PV sont calés sur ton nombre habituel de révisions par jour (de 1,2 jour de travail pour le Gobelin à 2,8 pour le Dragon des Concours) et ils s'enfuient au bout de 4 jours. Chacun laisse deux objets (1re et 2e victoire).
 - Les célébrations attendent la fin de la séance pour ne pas couper la concentration. Tout se désactive dans **Réglages**, ainsi que le style (Grimoire ou Bristol sobre).
 
 La progression se synchronise entre appareils avec le reste (claude.ai ou dépôt GitHub) : chaque appareil a ses propres compteurs, la fusion ne perd rien.
