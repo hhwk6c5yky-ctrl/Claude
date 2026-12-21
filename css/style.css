@@ -2292,7 +2292,7 @@ textarea.input {
   --surface: #f8f0dd;
   --surface-2: #efe3c7;
   --ink: #241810;
-  --muted: #6b5743;
+  --muted: #5a4836;
   --line: #c4ab7f;
   --accent: #6a3fa0;
   --accent-soft: #ebe0f7;
@@ -2308,8 +2308,8 @@ textarea.input {
   --easy: #5b3d9a;
   --easy-soft: #e8def6;
   --chip-new: #5b3d9a;
-  --chip-learn: #b3362e;
-  --chip-review: #3c7431;
+  --chip-learn: #8e2a22;
+  --chip-review: #2c5a24;
   --wood: #6e452a;
   --wood-dark: #47291a;
   --wood-ink: #f8e9c9;
@@ -2391,14 +2391,12 @@ textarea.input {
   color-scheme: dark;
 }
 
-/* Mur de pierre : joints très discrets + grain */
+/* Mur de pierre : joints très discrets (pas de grain ni de fond fixe : lents à dessiner sur téléphone) */
 :root[data-skin='grimoire'] body {
   background-color: var(--bg);
   background-image:
     repeating-linear-gradient(0deg, var(--stone-line) 0 2px, transparent 2px 46px),
-    repeating-linear-gradient(90deg, var(--stone-line) 0 2px, transparent 2px 92px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .14 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment: fixed;
+    repeating-linear-gradient(90deg, var(--stone-line) 0 2px, transparent 2px 92px);
 }
 
 /* Barre du haut en planches de chêne */
