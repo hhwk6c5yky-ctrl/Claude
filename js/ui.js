@@ -60,6 +60,14 @@ const ICONS = {
 /** Style : « grimoire » (médiéval fantastique) ou « bristol » (classique). */
 export function applySkin(skin) {
   document.documentElement.dataset.skin = skin === 'bristol' ? 'bristol' : 'grimoire';
+  remember('mnemo-skin', document.documentElement.dataset.skin);
+}
+
+// Copie du choix pour que index.html l'applique avant le premier affichage (pas de flash).
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
 }
 
 /** Thème : « auto » suit le réglage du système. */
@@ -67,6 +75,7 @@ export function applyTheme(theme) {
   const root = document.documentElement;
   if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
   else delete root.dataset.theme;
+  remember('mnemo-theme', theme || 'auto');
 }
 
 export function icon(name, label) {
