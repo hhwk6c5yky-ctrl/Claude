@@ -85,7 +85,7 @@ export async function heroView({ tab = 'apparence' } = {}) {
       const optional = ['cape', 'familiar', 'aura', 'head'].includes(slot.id);
       const grid = h('div.item-grid');
       if (optional) {
-        grid.append(h('button.item-btn', { type: 'button', 'aria-pressed': String(!state.look[slot.id]), onclick: () => equip(slot.id, null) }, h('span', { style: { height: '64px', display: 'grid', placeItems: 'center', fontSize: '1.6rem', color: 'var(--muted)' } }, '∅'), 'Aucun'));
+        grid.append(h('button.item-btn', { type: 'button', 'aria-pressed': String(!state.look[slot.id]), onclick: () => equip(slot.id, null) }, h('span', { style: { height: '80px', display: 'grid', placeItems: 'center', fontSize: '1.6rem', color: 'var(--muted)' } }, '∅'), 'Aucun'));
       }
       for (const item of items) {
         const st = state.status.get(item.id);
@@ -99,7 +99,7 @@ export async function heroView({ tab = 'apparence' } = {}) {
               title: st.ok ? item.name : `Pour débloquer : ${st.hint}`,
               onclick: () => equip(slot.id, item.id),
             },
-            svgEl(itemSVG(item, { size: 64 })),
+            svgEl(itemSVG(item, { size: 80 })),
             h('span', item.name),
             st.ok ? null : h('span.lock', st.hint),
           ),

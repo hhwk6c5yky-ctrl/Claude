@@ -1,6 +1,6 @@
 // Service worker : permet d'utiliser Mnémo hors connexion.
 // Pense à changer VERSION à chaque mise à jour des fichiers de l'appli.
-const VERSION = 'mnemo-v17';
+const VERSION = 'mnemo-v19';
 const FONT_CACHE = 'mnemo-fonts';
 
 const APP_FILES = [
@@ -8,6 +8,14 @@ const APP_FILES = [
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
+  'art/grimoire.webp',
+  'art/visage.webp',
+  'art/tenues.webp',
+  'art/coiffes.webp',
+  'art/objets.webp',
+  'art/sortileges.webp',
+  'art/familiers.webp',
+  'art/bestiaire.webp',
   'js/app.js',
   'js/answer.js',
   'js/backup.js',
@@ -69,6 +77,7 @@ const APP_FILES = [
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
 ];
 
