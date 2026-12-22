@@ -38,10 +38,10 @@ const spells = ['aura-arcane', 'aura-runes', 'aura-etoiles', 'aura-necro', 'aura
 // Coiffe : centre vertical, largeur, hauteur, sur le portrait 400 × 520.
 const hats = {
   capuche: [110, 228, 213],
-  'chapeau-mage': [50, 215, 111],
-  'casque-chevalier': [77, 220, 154],
+  'chapeau-mage': [63, 206, 135],
+  'casque-chevalier': [78, 201, 157],
   'couronne-etoilee': [72, 152, 118],
-  'lunettes-alchimiste': [78, 136, 116],
+  'lunettes-alchimiste': [73, 136, 116],
   'heaume-mecanique': [98, 159, 151],
   'laurier-poete': [68, 153, 114],
   'couronne-albion': [54, 153, 111],
@@ -139,22 +139,42 @@ function heldObject(body, hand, key) {
     <g clip-path="url(#${key})">${layer('body', body, 200, 328, 220, 366)}</g>`;
 }
 
+// Axe du col de chaque tenue dans le repère du portrait (400 × 520).
+const collarX = {
+  tunique: 207, 'cotte-mailles': 216, 'robe-archimage': 203, 'robe-astrale': 195,
+  'blouse-alchimiste': 192, 'armure-engrenages': 206, 'pourpoint-barde': 206,
+  'tabard-lion': 199, 'robe-circuits': 192, 'armure-pierre': 199,
+};
+
+function dressedHead(look) {
+  const head = Object.hasOwn(hats, look.head) ? look.head : null;
+  const hat = head ? layer('head', head, 200, ...hats[head]) : '';
+  const face = `<g transform="translate(1 5)">${portrait(look, uid())}</g>`;
+  const clip = uid();
+  if (head === 'capuche') {
+    // Les mèches restent à l'intérieur de la capuche.
+    return `${hat}<clipPath id="${clip}"><path d="M200 67C175 68 160 102 145 110L170 172H230L255 110C240 102 225 68 200 67Z"/></clipPath>
+      <g clip-path="url(#${clip})">${face}</g>`;
+  }
+  if (head === 'chapeau-mage') {
+    // L'arrière du bord passe derrière les cheveux, le galon doré devant.
+    return `${hat}${face}<clipPath id="${clip}"><path d="M96 0H304V105C270 107 224 87 200 87S130 107 96 105Z"/></clipPath>
+      <g clip-path="url(#${clip})">${hat}</g>`;
+  }
+  return face + hat;
+}
+
 export function heroSVG(look, { size = 200, label = 'Ton héros' } = {}) {
   const body = outfits.includes(look.body) ? look.body : 'tunique';
   const hand = Object.hasOwn(tools, look.hand) ? look.hand : 'baton';
-  const head = Object.hasOwn(hats, look.head) ? look.head : null;
-  const headdress = head ? layer('head', head, 200, ...hats[head]) : '';
-  const behind = head === 'capuche';
+  const offset = 200 - collarX[body];
   return `<svg class="hero-svg" viewBox="0 0 400 520" width="${size}" height="${Math.round(size*1.3)}" role="img" aria-label="${attr(label)}" xmlns="http://www.w3.org/2000/svg">
     <ellipse cx="200" cy="498" rx="120" ry="10" fill="#341b09" opacity=".16"/>
     ${layer('aura', look.aura, 200, 216, 397, 397)}
     ${layer('cape', look.cape, 200, 322, 380, 348)}
-    <path d="M183 138h34v27h-34Z" fill="#50271b"/>
-    ${layer('body', body, 200, 328, 220, 366)}
-    ${behind ? headdress : ''}
-    ${portrait(look, uid())}
-    ${behind ? '' : headdress}
-    ${heldObject(body, hand, uid())}
+    <g transform="translate(${offset} 0)">${layer('body', body, 200, 328, 220, 366)}</g>
+    ${dressedHead(look)}
+    <g transform="translate(${offset} 0)">${heldObject(body, hand, uid())}</g>
     ${miniature('familiers', FAMILIARS.indexOf(look.familiar), 0, 350, 155)}
   </svg>`;
 }
