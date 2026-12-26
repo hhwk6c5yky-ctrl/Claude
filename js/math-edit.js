@@ -20,6 +20,7 @@ export const MATH_KEYWORDS = {
   exp: '^{|}',
   exxp: '^{|}',
   abs: '\\left\\lvert{|}\\right\\rvert', // \lvert plutôt que | : « | » marque le curseur
+  ent: '\\llbracket{|},{}\\rrbracket', // intervalle d'entiers ⟦a, b⟧
   inf: '\\infty', // sans case : le curseur se place juste après
   bar: '\\overline{|}',
 };

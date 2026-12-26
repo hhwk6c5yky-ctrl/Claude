@@ -49,11 +49,12 @@ export const SYMBOL_GROUPS = [
       { label: 'u →', insert: '\\vec{|}', hint: 'Vecteur' },
       { label: 'ā', insert: '\\overline{|}', hint: 'Barre au-dessus' },
       { label: '|x|', insert: '\\left\\lvert{|}\\right\\rvert', hint: 'Valeur absolue' },
+      { label: '⟦a, b⟧', insert: '\\llbracket{|},{}\\rrbracket', hint: 'Intervalle d’entiers' },
       { label: '∞', insert: '\\infty', hint: 'Infini' },
       { label: '( )', insert: '\\left( | \\right)', hint: 'Grandes parenthèses' },
       { label: '$$…$$', insert: '$$|$$', hint: 'Formule centrée' },
     ],
-    help: 'Raccourcis : tape sum, frac, sqrt, vect, int, lim, prod, abs (valeur absolue), inf (∞), ind (indice), exp (exposant) ou « z bar » (barre) puis Espace. Tab passe à la case suivante, puis sort de la formule.',
+    help: 'Raccourcis : tape sum, frac, sqrt, vect, int, lim, prod, abs (valeur absolue), ent (⟦a, b⟧), inf (∞), ind (indice), exp (exposant) ou « z bar » (barre) puis Espace. Tab passe à la case suivante, puis sort de la formule.',
   },
 ];
 
