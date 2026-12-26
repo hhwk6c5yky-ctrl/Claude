@@ -95,6 +95,13 @@ test('bar : barre au-dessus d’une lettre, d’un groupe ou d’une formule, pa
   assert.equal(nextBox('$\\overline{z}$ et', '$\\overline{z'.length), '$\\overline{z}$'.length);
 });
 
+test('ent : intervalle d’entiers', () => {
+  const r = expandKeyword('k dans ent', 10);
+  assert.equal(r.text, 'k dans $\\llbracket{},{}\\rrbracket$');
+  assert.equal(r.text.slice(0, r.caret), 'k dans $\\llbracket{', 'curseur dans la première borne');
+  assert.equal(expandKeyword('entier', 6), null);
+});
+
 test('abs et inf', () => {
   const cur = (r) => r.text.slice(0, r.caret);
   let r = expandKeyword('soit abs', 8);

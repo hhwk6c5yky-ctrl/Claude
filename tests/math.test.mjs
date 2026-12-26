@@ -65,4 +65,5 @@ test('barre, valeur absolue et infini en texte lisible', () => {
   assert.equal(texToPlain('\\left\\lvert{x-1}\\right\\rvert'), '|x-1|');
   assert.equal(texToPlain('x \\to +\\infty'), 'x → +∞');
   assert.equal(texToPlain('\\overline{z}'), 'z̅');
+  assert.equal(texToPlain('\\llbracket{1},{n}\\rrbracket'), '⟦1,n⟧');
 });
