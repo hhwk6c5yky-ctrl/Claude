@@ -116,7 +116,8 @@ npm test
 | `js/fsrs.js` | Modèle de mémoire FSRS-6 (fonctions pures) |
 | `js/game.js` | Règles du jeu : XP, niveaux, succès, objets, boss, fusion entre appareils (fonctions pures) |
 | `js/game-store.js` | Progression du héros sur l'appareil et lien avec les révisions |
-| `js/art.js` | Illustrations SVG : héros, objets, boss, emblèmes |
+| `js/art.js` | Assemblage SVG du héros, des équipements, des boss et des emblèmes |
+| `art/` | Planches WebP des personnages, objets et illustrations hors connexion |
 | `js/session.js` | File d'attente d'une séance : nouvelles cartes, apprentissage, révisions, annulation |
 | `js/importer.js` | Lecture du texte Quizlet / Anki / CSV |
 | `js/answer.js` | Vérification des réponses écrites |
